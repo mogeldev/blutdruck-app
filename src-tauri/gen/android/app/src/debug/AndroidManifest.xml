@@ -1,0 +1,4 @@
+<!-- Nur für den Entwicklungsserver von `cargo tauri android dev`; die App selbst braucht kein Internet -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

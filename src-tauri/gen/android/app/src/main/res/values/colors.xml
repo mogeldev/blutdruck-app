@@ -1,0 +1,5 @@
+<resources>
+    <color name="primaer">#C62828</color>
+    <!-- wie die Hintergrundfarbe in ui/style.css -->
+    <color name="grund">#FFFFFF</color>
+</resources>

@@ -1,12 +1,11 @@
-# Build outputs
-bin/
-obj/
+# Rust
+target/
 
-# User-specific files
-.vs/
-*.user
-*.suo
+# Oberfläche (trunk)
+ui/dist/
 
-# OS-generated files
+# von Tauri erzeugt
+src-tauri/gen/schemas/
+
+# Betriebssystem
 .DS_Store
-publish/

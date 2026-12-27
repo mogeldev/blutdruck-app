@@ -1,0 +1,18 @@
+[package]
+name = "kern"
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["daten"]
+# Datenbank, CSV und PDF; die Oberfläche braucht nur das Modell
+daten = ["dep:anyhow", "dep:csv", "dep:krilla", "dep:rusqlite", "dep:ttf-parser"]
+
+[dependencies]
+anyhow = { version = "1", optional = true }
+chrono.workspace = true
+csv = { version = "1", optional = true }
+krilla = { version = "0.8", default-features = false, features = ["simple-text"], optional = true }
+rusqlite = { version = "0.44", features = ["bundled", "serialize"], optional = true }
+serde.workspace = true
+ttf-parser = { version = "0.25", optional = true }

@@ -1,0 +1,19 @@
+[package]
+name = "blutdruck"
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+anyhow = "1"
+chrono.workspace = true
+kern = { path = "../kern" }
+serde.workspace = true
+tauri = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"

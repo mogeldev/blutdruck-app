@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["kern", "ui", "src-tauri"]
+# `cargo test` prüft die Fachlogik; ui (WASM) und src-tauri (Android) baut `cargo tauri android`
+default-members = ["kern"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde", "unstable-locales"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "debuginfo" # nicht `true`: wasm-bindgen braucht die Sektion `target_features`

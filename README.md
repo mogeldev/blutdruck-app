@@ -1,12 +1,14 @@
-# Blutdruck-App (Android + Windows)
+# Blutdruck-App (Android)
 
-.NET MAUI-App zum Erfassen von Blutdruckwerten (SYS, DIA, Puls mit Zeitpunkt) und der Einnahme der Blutdrucktablette.
-Die Daten liegen in einer lokalen SQLite-Datenbank (`blutdruck.db`).
+Android-App in Rust zum Erfassen von Blutdruckwerten (SYS, DIA, Puls mit Zeitpunkt) und der Einnahme der Blutdrucktablette.
+Die Daten liegen in einer lokalen SQLite-Datenbank (`blutdruck.db`), die App hat keinen Internetzugriff.
 
 ## Installation
 
-- **Android:** `Blutdruck.apk` aufs Handy kopieren und öffnen. Einmalig «Installation aus unbekannten Quellen» erlauben.
-- **Windows:** `Blutdruck-Windows.zip` entpacken und `BlutdruckApp.exe` starten. Es muss nichts installiert werden.
+`Blutdruck.apk` aufs Handy kopieren und öffnen (ab Android 7, 64-Bit). Einmalig «Installation aus unbekannten Quellen» erlauben.
+Ein Update von Version 1.x behält die Daten, siehe aber [Signatur](#signatur-und-updates).
+
+Windows wird seit Version 2.0 nicht mehr unterstützt. Die Daten der letzten Windows-Version (1.3) lassen sich dort als `.db` exportieren und auf dem Handy importieren.
 
 ## Funktionen
 
@@ -14,40 +16,52 @@ Die Daten liegen in einer lokalen SQLite-Datenbank (`blutdruck.db`).
 - **Messung / Tablette:** Datum und Uhrzeit sind auf «jetzt» vorausgefüllt. Das zuletzt verwendete Medikament wird vorgeschlagen.
 - Ein Eintrag lässt sich antippen, um ihn zu bearbeiten oder zu löschen.
 - **Daten:**
-  - Export als `.db` (komplette SQLite-Datenbank, z. B. zum Übertragen Handy ⇄ PC)
+  - Export als `.db` (komplette SQLite-Datenbank)
   - Export als `.csv` (Semikolon, UTF-8, öffnet direkt in Excel)
   - Export als `.pdf`: Protokoll für den Arzt mit Durchschnittswerten (gesamt, morgens, abends), Verlaufsdiagramm und allen Einträgen. Zeitraum wählbar: 30 Tage, 90 Tage, 12 Monate oder alles
   - Import von `.db` oder `.csv`: Die Einträge werden **zusammengeführt**. Doppelte Einträge (gleicher Zeitpunkt und gleiche Werte) werden übersprungen.
 
 CSV-Spalten: `typ;datum;uhrzeit;sys;dia;puls;medikament;notiz` (`typ` ist `messung` oder `tablette`, das Datum `yyyy-MM-dd` oder `dd.MM.yyyy`).
 
-## Speicherort der Datenbank
+## Aufbau
 
-- Android: im privaten App-Ordner (`/data/user/0/ch.mogeldev.blutdruck/files/blutdruck.db`)
-- Windows: `%LOCALAPPDATA%\Blutdruck\ch.mogeldev.blutdruck\Data\blutdruck.db`
+| Ordner | Inhalt |
+| --- | --- |
+| `kern` | Fachlogik: Modell, SQLite, CSV, PDF-Bericht (mit Tests) |
+| `ui` | Oberfläche mit [Leptos](https://leptos.dev), läuft als WebAssembly im WebView |
+| `src-tauri` | Android-App mit [Tauri](https://tauri.app): verbindet Oberfläche, Datenbank und Dateidialoge |
+| `src-tauri/gen/android` | von Tauri erzeugtes Gradle-Projekt, angepasst: Icon, Farben, Signatur, Berechtigungen, `MainActivity` |
 
 ## Selbst bauen
 
-Benötigt: .NET 10 SDK mit den Workloads `maui-android` und `maui-windows`, Android SDK, JDK 17+.
+Benötigt: Rust, JDK 17+, Android SDK mit NDK (`ANDROID_HOME` und `NDK_HOME` gesetzt) und einmalig:
 
 ```bash
-dotnet publish -f net10.0-android -c Release
+rustup target add wasm32-unknown-unknown aarch64-linux-android x86_64-linux-android
+cargo install --locked tauri-cli@^2 trunk@^0.21
 ```
+
+APK bauen (in `src-tauri`):
 
 ```bash
-dotnet publish -f net10.0-windows10.0.19041.0 -c Release -o publish/windows
+cargo tauri android build --apk --target aarch64 x86_64
 ```
 
-Liegt der Projektordner sehr tief (Pfad > ~100 Zeichen), bricht der Windows-Build am 260-Zeichen-Limit ab. Dann den Ordner mit `subst X: <Pfad>` auf ein Laufwerk abbilden und von dort bauen.
+Das APK liegt danach unter `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`.
+Unter Windows darf der Projektordner nicht zu tief liegen (Pfad unter ~100 Zeichen), sonst scheitert der Gradle-Build am 260-Zeichen-Limit.
 
-**Wichtig:** Das APK wird mit dem Standard-Debug-Schlüssel des Android SDK signiert (`~/.android/debug.keystore`), es gibt keinen eigenen Release-Schlüssel. Updates lassen sich nur über die alte Version installieren, wenn sie mit demselben Debug-Schlüssel gebaut wurden, sonst muss zuerst deinstalliert werden (Daten gehen dabei verloren). Vor einem Update die `ApplicationVersion` in `BlutdruckApp.csproj` erhöhen.
+Tests der Fachlogik (im Hauptordner):
+
+```bash
+cargo test
+```
+
+### Signatur und Updates
+
+Das APK wird mit dem Standard-Debug-Schlüssel des Android SDK signiert (`~/.android/debug.keystore`), es gibt keinen eigenen Release-Schlüssel. Updates lassen sich nur über die alte Version installieren, wenn sie mit demselben Debug-Schlüssel gebaut wurden, sonst muss zuerst deinstalliert werden (Daten gehen dabei verloren, vorher exportieren).
+
+Vor einem Update `version` und `versionCode` in `src-tauri/tauri.conf.json` erhöhen.
 
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
-
-## Tests
-
-```bash
-dotnet test Tests
-```
