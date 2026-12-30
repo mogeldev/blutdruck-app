@@ -1,0 +1,63 @@
+name: Build Blutdruck
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Add Rust targets
+        run: rustup target add wasm32-unknown-unknown aarch64-linux-android x86_64-linux-android
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Tauri CLI and Trunk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2,trunk@0.21
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build APK
+        working-directory: src-tauri
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cargo tauri android build --apk --target aarch64 x86_64
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk dist/Blutdruck.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Blutdruck-android
+          path: dist/
+          if-no-files-found: error

@@ -1,5 +1,7 @@
 # Blutdruck-App (Android)
 
+[![Build Status](https://github.com/mogeldev/blutdruck-app/actions/workflows/build.yml/badge.svg)](https://github.com/mogeldev/blutdruck-app/actions/workflows/build.yml)
+
 Android-App in Rust zum Erfassen von Blutdruckwerten (SYS, DIA, Puls mit Zeitpunkt) und der Einnahme der Blutdrucktablette.
 Die Daten liegen in einer lokalen SQLite-Datenbank (`blutdruck.db`), die App hat keinen Internetzugriff.
 
