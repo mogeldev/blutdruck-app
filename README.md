@@ -60,7 +60,9 @@ cargo test
 
 ### Signatur und Updates
 
-Das APK wird mit dem Standard-Debug-Schlüssel des Android SDK signiert (`~/.android/debug.keystore`), es gibt keinen eigenen Release-Schlüssel. Updates lassen sich nur über die alte Version installieren, wenn sie mit demselben Debug-Schlüssel gebaut wurden, sonst muss zuerst deinstalliert werden (Daten gehen dabei verloren, vorher exportieren).
+Die APKs unter Releases sind ab 2.0.1 mit einem eigenen Release-Schlüssel signiert, der nicht im Repo liegt. Android nimmt Updates nur mit demselben Schlüssel an: Wer 2.0.0 oder älter installiert hat, muss die App einmal deinstallieren (Daten gehen dabei verloren, vorher exportieren).
+
+Für eigene Release-Builds nennt die Gradle-Eigenschaft `blutdruck.keystore` in `~/.gradle/gradle.properties` eine Datei mit `storeFile` (relativ zu dieser Datei), `storePassword`, `keyAlias` und `keyPassword`. Fehlt sie, wird mit dem Debug-Schlüssel des PCs signiert.
 
 Vor einem Update `version` und `versionCode` in `src-tauri/tauri.conf.json` erhöhen.
 

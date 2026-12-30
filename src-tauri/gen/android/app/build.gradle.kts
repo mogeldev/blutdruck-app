@@ -25,6 +25,17 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    // Die Gradle-Eigenschaft blutdruck.keystore nennt die Datei mit den Angaben zum Release-Schlüssel, siehe README
+    val keystoreFile = providers.gradleProperty("blutdruck.keystore").orNull?.let { file(it) }
+    if (keystoreFile != null) signingConfigs {
+        create("release") {
+            val p = Properties().apply { keystoreFile.inputStream().use { load(it) } }
+            storeFile = keystoreFile.resolveSibling(p.getValue("storeFile") as String)
+            storePassword = p.getValue("storePassword") as String
+            keyAlias = p.getValue("keyAlias") as String
+            keyPassword = p.getValue("keyPassword") as String
+        }
+    }
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
@@ -39,8 +50,8 @@ android {
             }
         }
         getByName("release") {
-            // Kein eigener Release-Schlüssel, siehe README
-            signingConfig = signingConfigs.getByName("debug")
+            // Ohne Release-Schlüssel (CI, fremde PCs) mit dem Debug-Schlüssel, damit das APK installierbar bleibt
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             optimization {
                enable = true
             }
